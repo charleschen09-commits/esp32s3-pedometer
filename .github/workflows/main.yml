@@ -29,7 +29,9 @@ jobs:
       - name: Compile for ESP32-S3 N16R8
         run: |
           arduino-cli config init
-          arduino-cli config add board_manager.additional_urls https://github.io
+                    URL="https://github.io"
+          arduino-cli config add board_manager.additional_urls "$URL"
+
           arduino-cli core update-index
           arduino-cli core install esp32:esp32
           arduino-cli compile \
