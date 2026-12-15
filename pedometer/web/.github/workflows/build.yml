@@ -1,0 +1,68 @@
+name: Build & Deploy ESP32-S3 N16R8
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Arduino ESP32 Core
+        uses: actions/cache@v4
+        with:
+          path: ~/.arduino15
+          key: arduino-esp32s3-n16r8-v1
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Compile for ESP32-S3 N16R8
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://github.io
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+          arduino-cli compile \
+            --fqbn esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,CDCOnBoot=cdc \
+            --export-binaries pedometer
+
+      - name: Package Web Flasher Site
+        run: |
+          mkdir -p site/firmware
+          cp web/index.html site/
+          cp pedometer/build/esp32.esp32.esp32s3/*.bin site/firmware/
+          cp ~/.arduino15/packages/esp32/hardware/esp32/*/tools/partitions/boot_app0.bin site/firmware/
+          cat << 'EOF' > site/manifest.json
+          {
+            "name": "ESP32-S3 SC7U22 Pedometer (N16R8)",
+            "version": "1.0.0",
+            "builds": [
+              {
+                "chipFamily": "ESP32-S3",
+                "parts": [
+                  { "path": "firmware/pedometer.ino.bootloader.bin", "offset": 0 },
+                  { "path": "firmware/pedometer.ino.partitions.bin", "offset": 32768 },
+                  { "path": "firmware/boot_app0.bin", "offset": 57344 },
+                  { "path": "firmware/pedometer.ino.bin", "offset": 65536 }
+                ]
+              }
+            ]
+          }
+          EOF
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
