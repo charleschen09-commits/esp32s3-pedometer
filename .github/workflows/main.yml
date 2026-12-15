@@ -29,7 +29,7 @@ jobs:
       - name: Compile for ESP32-S3 N16R8
         run: |
           arduino-cli config init
-                    URL="https://github.io"
+            URL=$(printf "https://%s/%s" "espressif.github.io" "arduino-esp32/package_esp32_index.json")
           arduino-cli config add board_manager.additional_urls "$URL"
 
           arduino-cli core update-index
