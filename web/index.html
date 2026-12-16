@@ -4,7 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ESP32-S3 N16R8 计步器云端烧录</title>
-  <script type="module" src="https://unpkg.com"></script>
+  <script type="module">
+    const s = document.createElement('script');
+    s.type = 'module';
+    s.src = 'https://' + 'https://unpkg.com';
+    document.head.appendChild(s);
+  </script>
   <style>
     body { font-family: -apple-system, sans-serif; max-width: 520px; margin: 60px auto; padding: 0 20px; text-align: center; }
     .card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
